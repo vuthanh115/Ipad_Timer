@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quỹ Giờ iPad" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Quản Lý Quỹ Thời Gian iPad</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2316213e'/%3E%3Ccircle cx='64' cy='64' r='42' fill='none' stroke='%2338bdf8' stroke-width='10'/%3E%3Cpath d='M64 38v28l20 12' fill='none' stroke='%23f8fafc' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Ccircle cx='90' cy='90' r='56' fill='none' stroke='%2338bdf8' stroke-width='14'/%3E%3Cpath d='M90 54v38l28 16' fill='none' stroke='%23ffffff' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-primary: #0b1020;
+      --bg-secondary: #121a2f;
+      --bg-card: #17213a;
+      --bg-card-hover: #1d2947;
+      --border: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --red-dark: #991b1b;
+      --purple: #a855f7;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: calc(16px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      background: linear-gradient(135deg, rgba(23, 33, 58, 0.96), rgba(18, 26, 47, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header-subtitle {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+      min-height: 46px;
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.32);
+    }
+
+    .btn-outline {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .summary-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .summary-value {
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Active Session Hero */
+    .active-session {
+      display: none;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(30, 41, 59, 0.96));
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: 0 14px 38px rgba(2, 132, 199, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .active-session.visible {
+      display: block;
+    }
+
+    .active-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .active-app-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .active-app-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4ade80;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .active-app-name {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .active-clock-wrap {
+      text-align: right;
+    }
+
+    .active-countdown {
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -1.5px;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .active-endtime-banner {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .endtime-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .endtime-highlight {
+      font-size: 18px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .endtime-tip {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Section Titles */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* App Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .app-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .app-card.running {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.12), var(--bg-card));
+    }
+
+    .app-card.exhausted {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .app-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-identity {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .app-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .app-meta {
+      min-width: 0;
+    }
+
+    .app-name {
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-quota-text {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-percent-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .pct-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .pct-yellow { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .pct-red { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    .fill-green { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .fill-yellow { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .fill-red { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+    .app-remaining-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-remaining-strong {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .app-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .app-actions .btn-start {
+      flex: 1;
+    }
+
+    .icon-btn {
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 17px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn:hover {
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--text-primary);
+    }
+
+    /* Logs Section */
+    .logs-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .logs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: var(--radius-md);
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .log-icon {
+      font-size: 22px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .log-title {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .log-time {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .log-duration {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-status {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .log-status.expired {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+
+    .log-status.stopped {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 18, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    #pinModalBackdrop {
+      z-index: 10050;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #141d34;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0c1324;
+      color: var(--text-primary);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+    }
+
+    .emoji-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .emoji-chip {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0c1324;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emoji-chip.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    /* PIN Keypad */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0 10px;
+    }
+
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+
+    .pin-error {
+      text-align: center;
+      color: #f87171;
+      font-size: 13px;
+      min-height: 20px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      height: 58px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #1c2845;
+      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-btn:active {
+      background: #2b3c66;
+      transform: scale(0.96);
+    }
+
+    .key-btn.key-muted {
+      font-size: 15px;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .shake {
+      animation: shakeAnim 0.36s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+
+    /* Fullscreen Flashing Red Alarm Overlay */
+    .alarm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      background-color: #b91c1c;
+      animation: flashRed 0.9s infinite alternate;
+    }
+
+    .alarm-overlay.active {
+      display: flex;
+    }
+
+    @keyframes flashRed {
+      0% { background-color: #991b1b; }
+      100% { background-color: #ef4444; }
+    }
+
+    .alarm-card {
+      max-width: 560px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.86);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 28px;
+      padding: 34px 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .alarm-emoji {
+      font-size: 72px;
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+
+    .alarm-heading {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .alarm-sub {
+      margin: 12px 0 26px;
+      font-size: 19px;
+      line-height: 1.5;
+      color: #fee2e2;
+    }
+
+    .alarm-btn {
+      width: 100%;
+      min-height: 60px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #991b1b;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .alarm-btn:active {
+      transform: scale(0.98);
+    }
+
+    .alarm-audio-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #fecaca;
+      opacity: 0.9;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 11000;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 720px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .active-countdown {
+        font-size: 42px;
+      }
+      .active-clock-wrap {
+        text-align: left;
+      }
+      .alarm-heading {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="brand-icon">⏱️</div>
+        <div class="header-title">
+          <h1>Quỹ Thời Gian iPad</h1>
+          <div class="header-subtitle">
+            <span class="date-pill" id="todayBadge">📅 Đang tải...</span>
+            <span>Tự động làm mới mỗi ngày</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnAddApp">➕ Thêm ứng dụng</button>
+      </div>
+    </header>
+
+    <!-- Daily Summary -->
+    <section class="summary-grid">
+      <div class="summary-card">
+        <span class="summary-label">Tổng đã dùng hôm nay</span>
+        <span class="summary-value" id="summaryUsed">0 phút</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Tổng quỹ thời gian</span>
+        <span class="summary-value" id="summaryQuota">0 phút</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Số phiên hôm nay</span>
+        <span class="summary-value" id="summarySessions">0 phiên</span>
+      </div>
+    </section>
+
+    <!-- Active Running Session Hero -->
+    <section class="active-session" id="activeSessionPanel">
+      <div class="active-top">
+        <div class="active-app-info">
+          <div class="active-app-icon" id="activeAppIcon">🎮</div>
+          <div>
+            <div class="live-badge"><span class="live-dot"></span> Đang tính giờ</div>
+            <div class="active-app-name" id="activeAppName">Roblox</div>
+          </div>
+        </div>
+        <div class="active-clock-wrap">
+          <div class="active-countdown" id="activeCountdown">00:00</div>
+        </div>
+      </div>
+
+      <div class="active-endtime-banner">
+        <div class="endtime-main">
+          <div class="endtime-highlight" id="activeEndTimeText">Kết thúc lúc: --:--</div>
+          <div class="endtime-tip">💡 Gợi ý: Mở app <strong>Đồng hồ</strong> của iPad → Hẹn giờ đến đúng mốc này → chọn <em>"Khi hẹn giờ kết thúc: Dừng phát"</em>.</div>
+        </div>
+        <button class="btn btn-danger" id="btnStopEarly">🔒 Dừng phiên sớm</button>
+      </div>
+    </section>
+
+    <!-- Apps Quota List -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">📱 Danh sách ứng dụng</h2>
+      </div>
+      <div class="apps-grid" id="appsGrid"></div>
+    </section>
+
+    <!-- Daily Session Logs -->
+    <section class="logs-card">
+      <div class="section-header">
+        <h2 class="section-title">📋 Nhật ký sử dụng hôm nay</h2>
+      </div>
+      <div class="logs-list" id="logsList"></div>
+    </section>
+  </div>
+
+  <!-- Add / Edit App Modal -->
+  <div class="modal-backdrop" id="appModalBackdrop">
+    <div class="modal-box">
+      <h3 class="modal-title" id="appModalTitle">Thêm ứng dụng mới</h3>
+      <p class="modal-desc">Thiết lập tên, biểu tượng và hạn mức sử dụng tối đa trong ngày.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="inputAppName">Tên ứng dụng</label>
+        <input class="form-input" id="inputAppName" type="text" placeholder="Ví dụ: Minecraft, Duolingo..." maxlength="32" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inputAppIcon">Biểu tượng (Emoji)</label>
+        <input class="form-input" id="inputAppIcon" type="text" placeholder="🎮" maxlength="4" />
+        <div class="emoji-picker" id="emojiPicker"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inputAppQuota">Hạn mức mỗi ngày (phút)</label>
+        <input class="form-input" id="inputAppQuota" type="number" min="1" max="600" step="1" placeholder="30" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="btnCancelAppModal">Hủy</button>
+        <button class="btn btn-primary" id="btnSaveAppModal">Lưu ứng dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent PIN Modal -->
+  <div class="modal-backdrop" id="pinModalBackdrop">
+    <div class="modal-box" id="pinModalBox">
+      <h3 class="modal-title" style="text-align:center;">🔐 Xác thực phụ huynh</h3>
+      <p class="modal-desc" id="pinModalDesc" style="text-align:center;">Nhập mã PIN để tiếp tục thao tác</p>
+
+      <div class="pin-dots" id="pinDots"></div>
+      <div class="pin-error" id="pinError"></div>
+
+      <div class="keypad" id="pinKeypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn key-muted" data-key="cancel">Hủy</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn key-muted" data-key="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Red Flashing Alarm Overlay -->
+  <div class="alarm-overlay" id="alarmOverlay">
+    <div class="alarm-card">
+      <div class="alarm-emoji" id="alarmEmoji">🚨</div>
+      <h2 class="alarm-heading">HẾT GIỜ SỬ DỤNG!</h2>
+      <p class="alarm-sub" id="alarmMessage">
+        Đã hết thời gian sử dụng ứng dụng hôm nay. Con hãy cất iPad và nghỉ ngơi nhé!
+      </p>
+      <button class="alarm-btn" id="btnDismissAlarm">🔒 Tắt báo động (Cần mã PIN)</button>
+      <div class="alarm-audio-note">🔊 Cảnh báo âm thanh & giọng nói lặp lại mỗi 6 giây</div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH MÃ PIN PHỤ HUYNH (Thay đổi mã PIN tại đây)
+    // =========================================================================
+    const PARENT_PIN = "1234";
+
+    // =========================================================================
+    // HẰNG SỐ & DỮ LIỆU MẶC ĐỊNH
+    // =========================================================================
+    const STORAGE_KEY = "ipad_app_quota_tracker_v1";
+    const QUICK_EMOJIS = ["🎮", "▶️", "🕹️", "📚", "🎨", "🎵", "📺", "🧩", "🤖", "📖", "⚽", "🧠"];
+
+    const DEFAULT_APPS = [
+      { id: "app_roblox", name: "Roblox", icon: "🎮", quotaMins: 30, usedSecs: 0 },
+      { id: "app_youtube", name: "YouTube", icon: "▶️", quotaMins: 45, usedSecs: 0 },
+      { id: "app_other_game", name: "Game khác", icon: "🕹️", quotaMins: 20, usedSecs: 0 },
+      { id: "app_study", name: "Học tập", icon: "📚", quotaMins: 60, usedSecs: 0 }
+    ];
+
+    // =========================================================================
+    // TRẠNG THÁI ỨNG DỤNG
+    // =========================================================================
+    let state = {
+      date: getLocalDateString(),
+      apps: [],
+      logs: [],
+      activeSession: null, // { appId, appName, appIcon, startTime, endTime, initialUsedSecs, quotaSecs }
+      alarmState: null     // { appName, appIcon, expiredAt }
+    };
+
+    let uiTimerInterval = null;
+    let alarmLoopInterval = null;
+    let audioCtx = null;
+    let preferredViVoice = null;
+
+    // PIN Modal state
+    let pinEntered = "";
+    let pinSuccessCallback = null;
+
+    // App Edit/Add Modal state
+    let editingAppId = null;
+
+    // Toast timeout
+    let toastTimeout = null;
+
+    // =========================================================================
+    // TIỆN ÍCH THỜI GIAN (LOCAL TIME - TRÁNH LỆCH MÚI GIỜ UTC)
+    // =========================================================================
+    function getLocalDateString(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      const [y, m, d] = dateStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatClockHHMM(timestamp) {
+      const d = new Date(timestamp);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function formatMMSS(totalSecs) {
+      const s = Math.max(0, Math.floor(totalSecs));
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      if (hrs > 0) {
+        return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function formatDurationVietnamese(totalSecs) {
+      const s = Math.max(0, Math.round(totalSecs));
+      if (s < 60) return `${s} giây`;
+      const mins = Math.floor(s / 60);
+      const remSecs = s % 60;
+      if (remSecs === 0) return `${mins} phút`;
+      return `${mins} phút ${remSecs} giây`;
+    }
+
+    function formatUsedShort(usedSecs) {
+      const mins = Math.floor(usedSecs / 60);
+      const secs = usedSecs % 60;
+      if (mins === 0 && secs > 0) return `${secs} giây`;
+      if (secs === 0) return `${mins} phút`;
+      return `${mins}p ${secs}s`;
+    }
+
+    // =========================================================================
+    // LƯU TRỮ LOCALSTORAGE & RESET SANG NGÀY MỚI
+    // =========================================================================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error("Không thể lưu localStorage:", err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.apps)) {
+            state = {
+              date: parsed.date || getLocalDateString(),
+              apps: parsed.apps,
+              logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+              activeSession: parsed.activeSession || null,
+              alarmState: parsed.alarmState || null
+            };
+          } else {
+            initDefaultState();
+          }
+        } else {
+          initDefaultState();
+        }
+      } catch (err) {
+        console.error("Lỗi đọc dữ liệu, khởi tạo mặc định:", err);
+        initDefaultState();
+      }
+      checkDailyReset();
+    }
+
+    function initDefaultState() {
+      state = {
+        date: getLocalDateString(),
+        apps: DEFAULT_APPS.map(a => ({ ...a })),
+        logs: [],
+        activeSession: null,
+        alarmState: null
+      };
+      saveState();
+    }
+
+    function checkDailyReset() {
+      const today = getLocalDateString();
+      if (state.date !== today) {
+        state.date = today;
+        state.apps.forEach(app => {
+          app.usedSecs = 0;
+        });
+        state.logs = [];
+        state.activeSession = null;
+        state.alarmState = null;
+        stopAlarmEffects();
+        saveState();
+        showToast("🌅 Sang ngày mới! Đã tự động làm mới quỹ thời gian.");
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // ÂM THANH (WEB AUDIO API) & GIỌNG NÓI TIẾNG VIỆT (WEB SPEECH API)
+    // =========================================================================
+    function loadVietnameseVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
+      preferredViVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase() === "vi-vn") ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("vi")) ||
+        null;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVietnameseVoice();
+      window.speechSynthesis.onvoiceschanged = loadVietnameseVoice;
+    }
+
+    // Gọi ngay trong thao tác nhấn nút "Bắt đầu" để vượt qua Autoplay Policy trên iOS Safari
+    function unlockAudioAndTTS() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+            audioCtx.resume();
+          }
+          // Phát 1 buffer im lặng cực ngắn để mở khóa audio pipeline trên iOS
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audioCtx.destination);
+          source.start(0);
+        }
+      } catch (e) {
+        console.warn("Không thể mở khóa AudioContext:", e);
+      }
+
+      try {
+        if ("speechSynthesis" in window) {
+          loadVietnameseVoice();
+          window.speechSynthesis.cancel();
+          const warmup = new SpeechSynthesisUtterance("");
+          warmup.lang = "vi-VN";
+          warmup.volume = 0;
+          if (preferredViVoice) warmup.voice = preferredViVoice;
+          window.speechSynthesis.speak(warmup);
+        }
+      } catch (e) {
+        console.warn("Không thể kích hoạt SpeechSynthesis:", e);
+      }
+    }
+
+    function playBeepPattern() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const beepTimes = [0, 0.28, 0.56];
+
+        beepTimes.forEach((offset, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(idx === 2 ? 1046.5 : 880, now + offset);
+
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.22);
+        });
+      } catch (e) {
+        console.warn("Lỗi phát âm thanh cảnh báo:", e);
+      }
+    }
+
+    function speakVietnameseReminder(appName) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        loadVietnameseVoice();
+        window.speechSynthesis.cancel();
+        const text = `Đã hết giờ sử dụng ${appName} hôm nay. Con hãy tắt iPad và nghỉ ngơi nhé!`;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "vi-VN";
+        utter.rate = 0.96;
+        utter.pitch = 1.05;
+        utter.volume = 1;
+        if (preferredViVoice) utter.voice = preferredViVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn("Lỗi đọc giọng nói TTS:", e);
+      }
+    }
+
+    function triggerAlarmSoundAndVoice() {
+      if (!state.alarmState) return;
+      playBeepPattern();
+      setTimeout(() => {
+        if (state.alarmState) {
+          speakVietnameseReminder(state.alarmState.appName);
+        }
+      }, 850);
+    }
+
+    function startAlarmOverlay() {
+      if (!state.alarmState) return;
+      const overlay = document.getElementById("alarmOverlay");
+      document.getElementById("alarmEmoji").textContent = state.alarmState.appIcon || "🚨";
+      document.getElementById("alarmMessage").textContent =
+        `Đã hết giờ sử dụng "${state.alarmState.appName}" hôm nay. Con hãy cất iPad và nghỉ ngơi nhé!`;
+      overlay.classList.add("active");
+
+      stopAlarmEffects();
+      triggerAlarmSoundAndVoice();
+      alarmLoopInterval = setInterval(triggerAlarmSoundAndVoice, 6000);
+    }
+
+    function stopAlarmEffects() {
+      if (alarmLoopInterval) {
+        clearInterval(alarmLoopInterval);
+        alarmLoopInterval = null;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+    }
+
+    function dismissAlarm() {
+      stopAlarmEffects();
+      state.alarmState = null;
+      saveState();
+      document.getElementById("alarmOverlay").classList.remove("active");
+      renderAll();
+      showToast("✅ Đã tắt báo động.");
+    }
+
+    // =========================================================================
+    // LOGIC PHIÊN SỬ DỤNG & BỘ ĐẾM ANTI-FREEZE (TIMESTAMP-BASED)
+    // =========================================================================
+    function getLiveUsedSecs(app) {
+      if (state.activeSession && state.activeSession.appId === app.id) {
+        const now = Date.now();
+        const elapsed = Math.max(0, Math.floor((now - state.activeSession.startTime) / 1000));
+        return Math.min(app.quotaMins * 60, state.activeSession.initialUsedSecs + elapsed);
+      }
+      return Math.min(app.quotaMins * 60, app.usedSecs);
+    }
+
+    function startSession(appId) {
+      checkDailyReset();
+      if (state.alarmState) return;
+
+      if (state.activeSession) {
+        showToast("⚠️ Đang có ứng dụng chạy. Vui lòng dừng phiên hiện tại trước!");
+        return;
+      }
+
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+
+      const quotaSecs = app.quotaMins * 60;
+      const remainingSecs = Math.max(0, quotaSecs - app.usedSecs);
+      if (remainingSecs <= 0) {
+        showToast(`⛔ "${app.name}" đã hết quỹ thời gian hôm nay.`);
+        return;
+      }
+
+      // Quan trọng: Mở khóa AudioContext & SpeechSynthesis ngay trong sự kiện click
+      unlockAudioAndTTS();
+
+      const startTime = Date.now();
+      const endTime = startTime + remainingSecs * 1000;
+
+      state.activeSession = {
+        appId: app.id,
+        appName: app.name,
+        appIcon: app.icon,
+        startTime,
+        endTime,
+        initialUsedSecs: app.usedSecs,
+        quotaSecs
+      };
+
+      saveState();
+      startTimerLoop();
+      renderAll();
+      showToast(`▶️ Bắt đầu tính giờ ${app.name} (kết thúc lúc ${formatClockHHMM(endTime)})`);
+    }
+
+    function stopSessionEarly() {
+      if (!state.activeSession) return;
+      const session = state.activeSession;
+      const now = Date.now();
+
+      // Nếu đúng lúc nhập PIN mà đã hết giờ thì xử lý như hết giờ
+      if (now >= session.endTime) {
+        handleSessionExpired();
+        return;
+      }
+
+      const app = state.apps.find(a => a.id === session.appId);
+      const maxRemaining = Math.max(0, session.quotaSecs - session.initialUsedSecs);
+      const elapsedSecs = Math.max(1, Math.min(maxRemaining, Math.round((now - session.startTime) / 1000)));
+
+      if (app) {
+        app.usedSecs = Math.min(app.quotaMins * 60, session.initialUsedSecs + elapsedSecs);
+      }
+
+      state.logs.unshift({
+        id: "log_" + now,
+        appName: session.appName,
+        appIcon: session.appIcon,
+        startTime: session.startTime,
+        endTime: now,
+        durationSecs: elapsedSecs,
+        status: "stopped"
+      });
+
+      state.activeSession = null;
+      stopTimerLoop();
+      saveState();
+      renderAll();
+      showToast(`⏹️ Đã dừng ${session.appName} (${formatDurationVietnamese(elapsedSecs)}).`);
+    }
+
+    function handleSessionExpired() {
+      if (!state.activeSession) return;
+      const session = state.activeSession;
+      const app = state.apps.find(a => a.id === session.appId);
+      const durationSecs = Math.max(1, Math.round((session.endTime - session.startTime) / 1000));
+
+      if (app) {
+        app.usedSecs = app.quotaMins * 60;
+      }
+
+      state.logs.unshift({
+        id: "log_" + session.endTime,
+        appName: session.appName,
+        appIcon: session.appIcon,
+        startTime: session.startTime,
+        endTime: session.endTime,
+        durationSecs,
+        status: "expired"
+      });
+
+      state.alarmState = {
+        appName: session.appName,
+        appIcon: session.appIcon,
+        expiredAt: session.endTime
+      };
+      state.activeSession = null;
+
+      stopTimerLoop();
+      saveState();
+      closePinModal();
+      renderAll();
+      startAlarmOverlay();
+    }
+
+    function syncTimerNow() {
+      if (checkDailyReset()) {
+        renderAll();
+        return;
+      }
+
+      if (state.alarmState) {
+        const overlay = document.getElementById("alarmOverlay");
+        if (!overlay.classList.contains("active")) {
+          startAlarmOverlay();
+        }
+        return;
+      }
+
+      if (!state.activeSession) {
+        stopTimerLoop();
+        return;
+      }
+
+      const now = Date.now();
+      const remainingMs = state.activeSession.endTime - now;
+
+      if (remainingMs <= 0) {
+        handleSessionExpired();
+        return;
+      }
+
+      const remainingSecs = Math.ceil(remainingMs / 1000);
+      const countdownEl = document.getElementById("activeCountdown");
+      if (countdownEl) {
+        countdownEl.textContent = formatMMSS(remainingSecs);
+      }
+
+      // Cập nhật thanh tiến độ và thống kê mượt mà theo thời gian thực
+      renderAppsGrid();
+      renderSummary();
+    }
+
+    function startTimerLoop() {
+      stopTimerLoop();
+      if (!state.activeSession) return;
+      syncTimerNow();
+      uiTimerInterval = setInterval(syncTimerNow, 500);
+    }
+
+    function stopTimerLoop() {
+      if (uiTimerInterval) {
+        clearInterval(uiTimerInterval);
+        uiTimerInterval = null;
+      }
+    }
+
+    // =========================================================================
+    // QUẢN LÝ ỨNG DỤNG (THÊM / SỬA / XÓA / RESET) - YÊU CẦU MÃ PIN
+    // =========================================================================
+    function openAppModal(appId = null) {
+      editingAppId = appId;
+      const modalTitle = document.getElementById("appModalTitle");
+      const nameInput = document.getElementById("inputAppName");
+      const iconInput = document.getElementById("inputAppIcon");
+      const quotaInput = document.getElementById("inputAppQuota");
+
+      if (appId) {
+        const app = state.apps.find(a => a.id === appId);
+        if (!app) return;
+        modalTitle.textContent = "Chỉnh sửa ứng dụng";
+        nameInput.value = app.name;
+        iconInput.value = app.icon;
+        quotaInput.value = app.quotaMins;
+      } else {
+        modalTitle.textContent = "Thêm ứng dụng mới";
+        nameInput.value = "";
+        iconInput.value = "🎮";
+        quotaInput.value = 30;
+      }
+
+      renderEmojiPicker(iconInput.value);
+      document.getElementById("appModalBackdrop").classList.add("open");
+    }
+
+    function closeAppModal() {
+      document.getElementById("appModalBackdrop").classList.remove("open");
+      editingAppId = null;
+    }
+
+    function renderEmojiPicker(selectedEmoji) {
+      const container = document.getElementById("emojiPicker");
+      container.innerHTML = "";
+      QUICK_EMOJIS.forEach(emoji => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "emoji-chip" + (emoji === selectedEmoji ? " selected" : "");
+        btn.textContent = emoji;
+        btn.addEventListener("click", () => {
+          document.getElementById("inputAppIcon").value = emoji;
+          renderEmojiPicker(emoji);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function saveAppFromModal() {
+      const name = document.getElementById("inputAppName").value.trim();
+      const icon = document.getElementById("inputAppIcon").value.trim() || "📱";
+      const quotaMins = parseInt(document.getElementById("inputAppQuota").value, 10);
+
+      if (!name) {
+        showToast("⚠️ Vui lòng nhập tên ứng dụng.");
+        return;
+      }
+      if (isNaN(quotaMins) || quotaMins < 1 || quotaMins > 600) {
+        showToast("⚠️ Hạn mức phải từ 1 đến 600 phút.");
+        return;
+      }
+
+      if (editingAppId) {
+        const app = state.apps.find(a => a.id === editingAppId);
+        if (app) {
+          app.name = name;
+          app.icon = icon;
+          app.quotaMins = quotaMins;
+          if (app.usedSecs > quotaMins * 60) {
+            app.usedSecs = quotaMins * 60;
+          }
+        }
+        showToast(`✏️ Đã cập nhật "${name}".`);
+      } else {
+        state.apps.push({
+          id: "app_" + Date.now(),
+          name,
+          icon,
+          quotaMins,
+          usedSecs: 0
+        });
+        showToast(`➕ Đã thêm "${name}" (${quotaMins} phút/ngày).`);
+      }
+
+      saveState();
+      closeAppModal();
+      renderAll();
+    }
+
+    function resetAppUsedTime(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      app.usedSecs = 0;
+      saveState();
+      renderAll();
+      showToast(`🔄 Đã đặt lại thời gian đã dùng cho "${app.name}".`);
+    }
+
+    function deleteApp(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      state.apps = state.apps.filter(a => a.id !== appId);
+      saveState();
+      renderAll();
+      showToast(`🗑️ Đã xóa ứng dụng "${app.name}".`);
+    }
+
+    // =========================================================================
+    // HỘP THOẠI XÁC THỰC MÃ PIN PHỤ HUYNH
+    // =========================================================================
+    function requestParentPin(description, onSuccess) {
+      pinEntered = "";
+      pinSuccessCallback = onSuccess;
+      document.getElementById("pinModalDesc").textContent = description;
+      document.getElementById("pinError").textContent = "";
+      renderPinDots();
+      document.getElementById("pinModalBackdrop").classList.add("open");
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModalBackdrop").classList.remove("open");
+      pinEntered = "";
+      pinSuccessCallback = null;
+    }
+
+    function renderPinDots() {
+      const container = document.getElementById("pinDots");
+      container.innerHTML = "";
+      for (let i = 0; i < PARENT_PIN.length; i++) {
+        const dot = document.createElement("div");
+        dot.className = "pin-dot" + (i < pinEntered.length ? " filled" : "");
+        container.appendChild(dot);
+      }
+    }
+
+    function handlePinKey(key) {
+      if (key === "cancel") {
+        closePinModal();
+        return;
+      }
+      if (key === "back") {
+        pinEntered = pinEntered.slice(0, -1);
+        document.getElementById("pinError").textContent = "";
+        renderPinDots();
+        return;
+      }
+
+      if (pinEntered.length >= PARENT_PIN.length) return;
+      pinEntered += key;
+      renderPinDots();
+
+      if (pinEntered.length === PARENT_PIN.length) {
+        if (pinEntered === PARENT_PIN) {
+          const cb = pinSuccessCallback;
+          closePinModal();
+          if (typeof cb === "function") cb();
+        } else {
+          document.getElementById("pinError").textContent = "Mã PIN không đúng, vui lòng thử lại!";
+          const box = document.getElementById("pinModalBox");
+          box.classList.remove("shake");
+          void box.offsetWidth;
+          box.classList.add("shake");
+          setTimeout(() => {
+            pinEntered = "";
+            renderPinDots();
+          }, 350);
+        }
+      }
+    }
+
+    // =========================================================================
+    // RENDER GIAO DIỆN
+    // =========================================================================
+    function renderAll() {
+      document.getElementById("todayBadge").textContent = `📅 Hôm nay: ${formatDisplayDate(state.date)}`;
+      renderActiveSession();
+      renderSummary();
+      renderAppsGrid();
+      renderLogs();
+    }
+
+    function renderSummary() {
+      let totalUsedSecs = 0;
+      let totalQuotaSecs = 0;
+      state.apps.forEach(app => {
+        totalUsedSecs += getLiveUsedSecs(app);
+        totalQuotaSecs += app.quotaMins * 60;
+      });
+
+      document.getElementById("summaryUsed").textContent = formatUsedShort(totalUsedSecs);
+      document.getElementById("summaryQuota").textContent = `${Math.round(totalQuotaSecs / 60)} phút`;
+      document.getElementById("summarySessions").textContent = `${state.logs.length} phiên`;
+    }
+
+    function renderActiveSession() {
+      const panel = document.getElementById("activeSessionPanel");
+      if (!state.activeSession) {
+        panel.classList.remove("visible");
+        return;
+      }
+
+      panel.classList.add("visible");
+      document.getElementById("activeAppIcon").textContent = state.activeSession.appIcon;
+      document.getElementById("activeAppName").textContent = state.activeSession.appName;
+      document.getElementById("activeEndTimeText").textContent =
+        `⏰ Kết thúc lúc: ${formatClockHHMM(state.activeSession.endTime)}`;
+
+      const remainingSecs = Math.max(0, Math.ceil((state.activeSession.endTime - Date.now()) / 1000));
+      document.getElementById("activeCountdown").textContent = formatMMSS(remainingSecs);
+    }
+
+    function renderAppsGrid() {
+      const grid = document.getElementById("appsGrid");
+      grid.innerHTML = "";
+
+      if (state.apps.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Chưa có ứng dụng nào. Nhấn "➕ Thêm ứng dụng" để bắt đầu.</div>`;
+        return;
+      }
+
+      state.apps.forEach(app => {
+        const quotaSecs = app.quotaMins * 60;
+        const usedSecs = getLiveUsedSecs(app);
+        const remainingSecs = Math.max(0, quotaSecs - usedSecs);
+        const pct = quotaSecs > 0 ? Math.min(100, Math.round((usedSecs / quotaSecs) * 100)) : 100;
+        const isRunning = Boolean(state.activeSession && state.activeSession.appId === app.id);
+        const isOtherRunning = Boolean(state.activeSession && state.activeSession.appId !== app.id);
+        const isExhausted = remainingSecs <= 0;
+
+        // Màu thanh tiến độ: Xanh < 60%, Vàng 60-85%, Đỏ > 85%
+        let colorClass = "green";
+        if (pct > 85) colorClass = "red";
+        else if (pct >= 60) colorClass = "yellow";
+
+        const card = document.createElement("div");
+        card.className = "app-card" + (isRunning ? " running" : "") + (isExhausted ? " exhausted" : "");
+
+        card.innerHTML = `
+          <div class="app-card-top">
+            <div class="app-identity">
+              <div class="app-icon-box">${escapeHtml(app.icon)}</div>
+              <div class="app-meta">
+                <div class="app-name">${escapeHtml(app.name)}</div>
+                <div class="app-quota-text">Đã dùng: ${formatUsedShort(usedSecs)} / ${app.quotaMins} phút</div>
+              </div>
+            </div>
+            <div class="app-percent-badge pct-${colorClass}">${pct}%</div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill fill-${colorClass}" style="width: ${pct}%;"></div>
+          </div>
+
+          <div class="app-remaining-row">
+            <span>${isRunning ? "Đang chạy phiên..." : (isExhausted ? "Đã hết hạn mức hôm nay" : "Còn lại hôm nay")}</span>
+            <span class="app-remaining-strong">${formatMMSS(remainingSecs)}</span>
+          </div>
+
+          <div class="app-actions">
+            <button class="btn ${isRunning ? "btn-primary" : "btn-success"} btn-start" ${isRunning || isOtherRunning || isExhausted ? "disabled" : ""}>
+              ${isRunning ? "⏳ Đang chạy" : (isExhausted ? "⛔ Hết giờ" : "▶️ Bắt đầu")}
+            </button>
+            <button class="icon-btn btn-reset" title="Reset thời gian đã dùng">🔄</button>
+            <button class="icon-btn btn-edit" title="Chỉnh sửa hạn mức">✏️</button>
+            <button class="icon-btn btn-delete" title="Xóa ứng dụng">🗑️</button>
+          </div>
+        `;
+
+        card.querySelector(".btn-start").addEventListener("click", () => startSession(app.id));
+
+        card.querySelector(".btn-reset").addEventListener("click", () => {
+          if (isRunning) {
+            showToast("⚠️ Hãy dừng phiên đang chạy trước khi reset.");
+            return;
+          }
+          requestParentPin(`Nhập mã PIN để đặt lại thời gian của "${app.name}" về 0`, () => {
+            resetAppUsedTime(app.id);
+          });
+        });
+
+        card.querySelector(".btn-edit").addEventListener("click", () => {
+          if (isRunning) {
+            showToast("⚠️ Hãy dừng phiên đang chạy trước khi chỉnh sửa.");
+            return;
+          }
+          requestParentPin(`Nhập mã PIN để chỉnh sửa "${app.name}"`, () => {
+            openAppModal(app.id);
+          });
+        });
+
+        card.querySelector(".btn-delete").addEventListener("click", () => {
+          if (isRunning) {
+            showToast("⚠️ Hãy dừng phiên đang chạy trước khi xóa.");
+            return;
+          }
+          requestParentPin(`Nhập mã PIN để xóa ứng dụng "${app.name}"`, () => {
+            deleteApp(app.id);
+          });
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderLogs() {
+      const list = document.getElementById("logsList");
+      list.innerHTML = "";
+
+      if (state.logs.length === 0) {
+        list.innerHTML = `<div class="empty-state">Chưa có phiên sử dụng nào trong ngày hôm nay.</div>`;
+        return;
+      }
+
+      state.logs.forEach(log => {
+        const item = document.createElement("div");
+        item.className = "log-item";
+        const isExpired = log.status === "expired";
+        item.innerHTML = `
+          <div class="log-left">
+            <div class="log-icon">${escapeHtml(log.appIcon || "📱")}</div>
+            <div>
+              <div class="log-title">${escapeHtml(log.appName)}</div>
+              <div class="log-time">🕒 ${formatClockHHMM(log.startTime)} – ${formatClockHHMM(log.endTime)}</div>
+            </div>
+          </div>
+          <div class="log-right">
+            <div class="log-duration">${formatDurationVietnamese(log.durationSecs)}</div>
+            <span class="log-status ${isExpired ? "expired" : "stopped"}">
+              ${isExpired ? "Hết giờ" : "Dừng sớm"}
+            </span>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.remove("show");
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // =========================================================================
+    // SỰ KIỆN GIAO DIỆN & ĐỒNG BỘ ANTI-FREEZE KHI MỞ LẠI SAFARI
+    // =========================================================================
+    document.getElementById("btnAddApp").addEventListener("click", () => {
+      requestParentPin("Nhập mã PIN để thêm ứng dụng mới", () => {
+        openAppModal(null);
+      });
+    });
+
+    document.getElementById("btnCancelAppModal").addEventListener("click", closeAppModal);
+    document.getElementById("btnSaveAppModal").addEventListener("click", saveAppFromModal);
+
+    document.getElementById("btnStopEarly").addEventListener("click", () => {
+      if (!state.activeSession) return;
+      requestParentPin(`Nhập mã PIN để dừng sớm phiên "${state.activeSession.appName}"`, () => {
+        stopSessionEarly();
+      });
+    });
+
+    document.getElementById("btnDismissAlarm").addEventListener("click", () => {
+      // Nếu iOS tạm dừng audio khi nền, chạm nút này đồng thời giữ audio sẵn sàng
+      requestParentPin("Nhập mã PIN phụ huynh để tắt màn hình báo động", () => {
+        dismissAlarm();
+      });
+    });
+
+    // Chạm vào màn hình đỏ cũng thử kích hoạt lại âm thanh nếu iOS vừa mở từ background
+    document.getElementById("alarmOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "alarmOverlay" && state.alarmState) {
+        triggerAlarmSoundAndVoice();
+      }
+    });
+
+    document.getElementById("pinKeypad").addEventListener("click", (e) => {
+      const btn = e.target.closest(".key-btn");
+      if (!btn) return;
+      handlePinKey(btn.dataset.key);
+    });
+
+    // Đóng modal khi chạm ra ngoài vùng nội dung
+    document.getElementById("appModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "appModalBackdrop") closeAppModal();
+    });
+
+    // Đồng bộ bộ đếm ngay khi sáng màn hình / quay lại Safari / load trang
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        syncTimerNow();
+      }
+    });
+
+    window.addEventListener("focus", syncTimerNow);
+    window.addEventListener("pageshow", syncTimerNow);
+
+    window.addEventListener("load", () => {
+      loadState();
+      renderAll();
+      if (state.alarmState) {
+        startAlarmOverlay();
+      } else if (state.activeSession) {
+        startTimerLoop();
+      }
+      // Kiểm tra sang ngày mới định kỳ mỗi 30 giây nếu trang vẫn đang mở
+      setInterval(() => {
+        if (checkDailyReset()) {
+          renderAll();
+        }
+      }, 30000);
+    });
+  </script>
+</body>
+</html>
